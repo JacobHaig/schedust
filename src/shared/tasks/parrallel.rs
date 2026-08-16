@@ -4,24 +4,19 @@ use serde::{Deserialize, Serialize};
 
 use crate::shared::task::Task;
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug)]
 pub struct ParallelTask {
-    pub tasks: Vec<Arc<Mutex<Task>>>,
+    pub tasks: Vec<&dyn Task>,
 }
 
 impl ParallelTask {
-    pub fn new(tasks: Vec<Arc<Mutex<Task>>>) -> Self {
+    pub fn new(tasks: Vec<&dyn Task>) -> Self {
         Self { tasks }
     }
-    pub fn to_ref(self) -> Arc<Mutex<Self>> {
-        Arc::new(Mutex::new(self))
-    }
+}
 
-    pub fn to_task(self) -> Arc<Mutex<Task>> {
-        Arc::new(Mutex::new(Task::Parallel(self)))
-    }
-
-    pub fn run(&self) {
+impl Task for ParallelTask {
+    fn run(&self) {
         // ParallelTask spins up its own threads
         // and dispatches tasks to them
         let mut handles = vec![];

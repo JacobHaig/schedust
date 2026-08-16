@@ -14,13 +14,10 @@ impl PrintTask {
             message: message.into(),
         }
     }
-    pub fn to_ref(self) -> Arc<Mutex<Self>> {
-        Arc::new(Mutex::new(self))
-    }
-    pub fn to_task(self) -> Arc<Mutex<Task>> {
-        Arc::new(Mutex::new(Task::Print(self)))
-    }
-    pub fn run(&self) {
+}
+
+impl Task for PrintTask {
+    fn run(&self) {
         println!("{}", self.message);
     }
 }

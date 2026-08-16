@@ -21,13 +21,10 @@ impl EmailTask {
             body: body.into(),
         }
     }
-    pub fn to_ref(self) -> Arc<Mutex<Self>> {
-        Arc::new(Mutex::new(self))
-    }
-    pub fn to_task(self) -> Arc<Mutex<Task>> {
-        Arc::new(Mutex::new(Task::Email(self)))
-    }
-    pub fn run(&self) {
+}
+
+impl Task for EmailTask {
+    fn run(&self) {
         println!("[MOCK] Sending email to {:?}", self.to);
     }
 }

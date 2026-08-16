@@ -14,14 +14,10 @@ impl DelayTask {
     pub fn new(delay: u64) -> Self {
         DelayTask { delay }
     }
+}
 
-    pub fn to_ref(self) -> Arc<Mutex<Self>> {
-        Arc::new(Mutex::new(self))
-    }
-    pub fn to_task(self) -> Arc<Mutex<Task>> {
-        Arc::new(Mutex::new(Task::Delay(self)))
-    }
-    pub fn run(&self) {
+impl Task for DelayTask {
+    fn run(&self) {
         std::thread::sleep(Duration::from_secs(self.delay));
     }
 }

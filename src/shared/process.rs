@@ -63,7 +63,7 @@ impl Process {
 
     // Run the process to tigger the `job flow`.
     pub fn run(&mut self) {
-        self.job.clone().lock().unwrap().run();
+        self.job.clone().unwrap().run();
     }
 
     /// Set the task's id.

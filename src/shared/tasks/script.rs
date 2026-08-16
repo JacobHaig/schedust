@@ -1,9 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::{
-    default,
-    process::Command,
-    sync::{Arc, Mutex},
-};
+use std::{default, process::Command};
 
 use crate::shared::task::Task;
 
@@ -24,15 +20,10 @@ impl ScriptTask {
             ..default::Default::default()
         }
     }
-    pub fn to_ref(self) -> Arc<Mutex<Self>> {
-        Arc::new(Mutex::new(self))
-    }
+}
 
-    pub fn to_task(self) -> Arc<Mutex<Task>> {
-        Arc::new(Mutex::new(Task::Script(self)))
-    }
-
-    pub fn run(&self) {
+impl Task for ScriptTask {
+    fn run(&self) {
         let result = Command::new(&self.command)
             // .arg("-c")
             // .arg(&self.command)
