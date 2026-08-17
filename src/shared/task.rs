@@ -1,16 +1,6 @@
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
-use serde::{Deserialize, Serialize};
-
-use crate::shared::tasks::{
-    delay::DelayTask, email::EmailTask, parrallel::ParallelTask, print::PrintTask,
-    script::ScriptTask, sequential::SequentialTask,
-};
-
-// #[derive(Clone, Debug, Serialize, Deserialize)]
-// #[serde(untagged)]
-// #[serde(tag = "type")]
-
-pub trait Task {
+#[typetag::serde(tag = "type")]
+pub trait Task: Send + Sync {
     fn run(&self);
 }

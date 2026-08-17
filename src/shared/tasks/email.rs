@@ -1,4 +1,4 @@
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
@@ -21,8 +21,12 @@ impl EmailTask {
             body: body.into(),
         }
     }
+    pub fn to_ref(self) -> Arc<Self> {
+        Arc::new(self)
+    }
 }
 
+#[typetag::serde]
 impl Task for EmailTask {
     fn run(&self) {
         println!("[MOCK] Sending email to {:?}", self.to);

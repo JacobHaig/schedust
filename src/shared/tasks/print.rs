@@ -1,5 +1,6 @@
+use std::sync::Arc;
+
 use serde::{Deserialize, Serialize};
-use std::sync::{Arc, Mutex};
 
 use crate::shared::task::Task;
 
@@ -14,8 +15,12 @@ impl PrintTask {
             message: message.into(),
         }
     }
+    pub fn to_ref(self) -> Arc<Self> {
+        Arc::new(self)
+    }
 }
 
+#[typetag::serde]
 impl Task for PrintTask {
     fn run(&self) {
         println!("{}", self.message);

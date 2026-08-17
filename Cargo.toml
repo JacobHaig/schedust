@@ -25,3 +25,5 @@ warp = "0.3.5"
 # # rocket = "0.5.0-rc.1"
 tokio = { version = "1.36.0", features = ["full"] }
 uuid = { version = "1.7.0", features = ["serde", "v4"] }
+erased-serde = "0.4.10"
+typetag = "0.2.23"

@@ -1,5 +1,3 @@
-use crate::shared::task::Task;
-
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::Mutex;
@@ -57,13 +55,13 @@ impl Process {
         }
     }
 
-    pub fn to_ref(self) -> Arc<Mutex<Self>> {
-        Arc::new(Mutex::new(self))
+    pub fn to_ref(self) -> Arc<Self> {
+        Arc::new(self)
     }
 
     // Run the process to tigger the `job flow`.
-    pub fn run(&mut self) {
-        self.job.clone().unwrap().run();
+    pub fn run(&self) {
+        self.job.run();
     }
 
     /// Set the task's id.

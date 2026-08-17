@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::{default, process::Command};
+use std::{default, process::Command, sync::Arc};
 
 use crate::shared::task::Task;
 
@@ -20,8 +20,12 @@ impl ScriptTask {
             ..default::Default::default()
         }
     }
+    pub fn to_ref(self) -> Arc<Self> {
+        Arc::new(self)
+    }
 }
 
+#[typetag::serde]
 impl Task for ScriptTask {
     fn run(&self) {
         let result = Command::new(&self.command)

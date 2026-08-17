@@ -1,5 +1,4 @@
-use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::{sync::Arc, time::Duration};
 
 use serde::{Deserialize, Serialize};
 
@@ -14,8 +13,12 @@ impl DelayTask {
     pub fn new(delay: u64) -> Self {
         DelayTask { delay }
     }
+    pub fn to_ref(self) -> Arc<Self> {
+        Arc::new(self)
+    }
 }
 
+#[typetag::serde]
 impl Task for DelayTask {
     fn run(&self) {
         std::thread::sleep(Duration::from_secs(self.delay));

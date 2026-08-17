@@ -13,17 +13,17 @@ pub struct Job {
     pub description: String,
 
     pub agent: String,
-    pub task: Task,
+    pub task: Arc<dyn Task>,
 }
 
 impl Job {
-    pub fn new(name: &str, description: &str, agent: &str, task: Task) -> Self {
+    pub fn new(name: &str, description: &str, agent: &str, task: Arc<dyn Task>) -> Self {
         Self {
             id: Uuid::new_v4(),
             name: name.into(),
             description: description.into(),
             agent: agent.into(),
-            task,
+            task: task,
         }
     }
 

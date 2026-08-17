@@ -1,4 +1,4 @@
-use std::fs::File;
+use std::sync::Arc;
 use std::vec;
 
 use schedust::server::scheduler::Processes;
@@ -6,34 +6,35 @@ use schedust::shared::job::Job;
 use schedust::shared::process::Process;
 
 use schedust::shared::sheet::Sheet;
-use schedust::shared::tasks::{
-    delay::DelayTask, email::EmailTask, parrallel::ParallelTask, print::PrintTask,
-    script::ScriptTask, sequential::SequentialTask,
-};
-
 use schedust::shared::task::Task;
+use schedust::shared::tasks::print::PrintTask;
 
 #[tokio::main]
 async fn main() {
     // Create a new task
-    // let process1 = Process::new(
-    //     "process1",
-    //     "* * * * * *",
-    //     "local",
-    //     SequentialTask::new(vec![
-    //         PrintTask::new("SENDING EMAIL").to_task(),
-    //         EmailTask::new(
-    //             vec!["abc@gmail.com", "admin@admin.com"],
-    //             "ME",
-    //             "Test Subject!",
-    //             "Some Optional conditional message",
-    //         )
-    //         .to_task(),
-    //         PrintTask::new("Completed Process1!").to_task(),
-    //     ])
-    //     .to_task(),
-    // )
-    // .to_ref();
+    let process1 = Process::new(
+        "process1",
+        "* * * * * *",
+        Job::new(
+            "Print Message",
+            "Printer",
+            "local",
+            PrintTask::new("SENDING EMAIL").to_ref(),
+        ),
+    )
+    .to_ref();
+
+    let process2 = Process::new(
+        "process2",
+        "* * * * * *",
+        Job::new(
+            "Print Message",
+            "Printer",
+            "local",
+            Arc::new(PrintTask::new("SENDING EMAIL")),
+        ),
+    )
+    .to_ref();
 
     // let process2 = Process::new(
     //     "process2",
@@ -67,10 +68,10 @@ async fn main() {
     // )
     // .to_ref();
 
-    let tasks = vec![Task::Print(PrintTask::new("Starting Process2"))];
+    let tasks = Arc::new(PrintTask::new("Starting Process2"));
 
     // Starting the task creation
-    let sheet = Sheet::new(
+    let _sheet = Sheet::new(
         "Sheet1".into(),
         vec![Process::new(
             "Process1",
@@ -79,13 +80,13 @@ async fn main() {
         )],
     );
 
-    use std::io::Write;
-    let s = serde_yaml::to_string(&process2).unwrap();
-    let mut file = File::create("results.yaml").unwrap();
-    write!(file, "{}", s).unwrap();
+    // use std::io::Write;
+    // let s = serde_yaml::to_string(&process2).unwrap();
+    // let mut file = File::create("results.yaml").unwrap();
+    // write!(file, "{}", s).unwrap();
 
-    let processes_str = std::fs::read_to_string("task.yaml").unwrap();
-    let processes: Vec<Process> = serde_yaml::from_str(&processes_str).unwrap();
+    // let processes_str = std::fs::read_to_string("task.yaml").unwrap();
+    // let processes: Vec<Process> = serde_yaml::from_str(&processes_str).unwrap();
 
     // Ending the task creation
 
@@ -94,9 +95,11 @@ async fn main() {
     // Create a new scheduler
     let mut scheduler = schedust::server::scheduler::Scheduler::new().await;
 
+    let processes = vec![process1, process2];
+
     // Add the task to the scheduler
     for process in processes {
-        scheduler.add_process(process.to_ref()).await;
+        scheduler.add_process(process).await;
     }
 
     // Run the web-server

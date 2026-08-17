@@ -1,8 +1,8 @@
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 use crate::shared::process::Process;
 
-pub type Processes = Vec<Arc<Mutex<Process>>>;
+pub type Processes = Vec<Arc<Process>>;
 pub struct Scheduler<'a> {
     pub processes: Processes,
     pub scheduler: job_scheduler_ng::JobScheduler<'a>,
@@ -16,8 +16,8 @@ impl<'a> Scheduler<'a> {
         }
     }
 
-    pub async fn add_process(&mut self, process: Arc<Mutex<Process>>) {
-        let time_clone = process.lock().unwrap().timing_cron.clone();
+    pub async fn add_process(&mut self, process: Arc<Process>) {
+        let time_clone = process.timing_cron.clone();
         let process_clone1 = process.clone();
 
         let job = job_scheduler_ng::Job::new(time_clone.parse().unwrap(), move || {
@@ -25,7 +25,7 @@ impl<'a> Scheduler<'a> {
 
             // Run each process, when the time is right, in a new thread.
             std::thread::spawn(move || {
-                process_clone2.clone().lock().unwrap().run();
+                process_clone2.run();
             });
         });
 

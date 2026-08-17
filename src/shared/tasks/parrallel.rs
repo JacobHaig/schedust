@@ -1,40 +1,40 @@
-use std::sync::{Arc, Mutex};
+// use std::sync::{Arc, Mutex};
 
-use serde::{Deserialize, Serialize};
+// use serde::{Deserialize, Serialize};
 
-use crate::shared::task::Task;
+// use crate::shared::task::Task;
 
-#[derive(Clone, Debug)]
-pub struct ParallelTask {
-    pub tasks: Vec<&dyn Task>,
-}
+// #[derive(Clone, Debug)]
+// pub struct ParallelTask {
+//     pub tasks: Vec<&dyn Task>,
+// }
 
-impl ParallelTask {
-    pub fn new(tasks: Vec<&dyn Task>) -> Self {
-        Self { tasks }
-    }
-}
+// impl ParallelTask {
+//     pub fn new(tasks: Vec<&dyn Task>) -> Self {
+//         Self { tasks }
+//     }
+// }
 
-impl Task for ParallelTask {
-    fn run(&self) {
-        // ParallelTask spins up its own threads
-        // and dispatches tasks to them
-        let mut handles = vec![];
+// impl Task for ParallelTask {
+//     fn run(&self) {
+//         // ParallelTask spins up its own threads
+//         // and dispatches tasks to them
+//         let mut handles = vec![];
 
-        for task in &self.tasks {
-            let task_c = task.clone();
-            // let variables_c = variables.clone();
+//         for task in &self.tasks {
+//             let task_c = task.clone();
+//             // let variables_c = variables.clone();
 
-            let handle = std::thread::spawn(move || {
-                let task_locked = task_c.lock().unwrap();
+//             let handle = std::thread::spawn(move || {
+//                 let task_locked = task_c.lock().unwrap();
 
-                task_locked.run_task();
-            });
-            handles.push(handle);
-        }
+//                 task_locked.run_task();
+//             });
+//             handles.push(handle);
+//         }
 
-        for handle in handles {
-            handle.join().unwrap();
-        }
-    }
-}
+//         for handle in handles {
+//             handle.join().unwrap();
+//         }
+//     }
+// }
