@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::{default, process::Command, sync::Arc};
 
-use crate::shared::task::Task;
+use crate::shared::tasks::task::Execute;
 
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
 
@@ -25,8 +25,7 @@ impl ScriptTask {
     }
 }
 
-#[typetag::serde]
-impl Task for ScriptTask {
+impl Execute for ScriptTask {
     fn run(&self) {
         let result = Command::new(&self.command)
             // .arg("-c")

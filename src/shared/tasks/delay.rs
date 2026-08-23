@@ -2,7 +2,7 @@ use std::{sync::Arc, time::Duration};
 
 use serde::{Deserialize, Serialize};
 
-use crate::shared::task::Task;
+use crate::shared::tasks::task::{Execute, Task};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct DelayTask {
@@ -18,9 +18,14 @@ impl DelayTask {
     }
 }
 
-#[typetag::serde]
-impl Task for DelayTask {
+impl Execute for DelayTask {
     fn run(&self) {
         std::thread::sleep(Duration::from_secs(self.delay));
+    }
+}
+
+impl From<DelayTask> for Task {
+    fn from(task: DelayTask) -> Self {
+        Task::Delay(task)
     }
 }

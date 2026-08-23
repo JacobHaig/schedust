@@ -1,4 +1,3 @@
-use std::sync::Arc;
 use std::vec;
 
 use schedust::server::scheduler::Processes;
@@ -6,8 +5,8 @@ use schedust::shared::job::Job;
 use schedust::shared::process::Process;
 
 use schedust::shared::sheet::Sheet;
-use schedust::shared::task::Task;
 use schedust::shared::tasks::print::PrintTask;
+use schedust::shared::tasks::task::Task;
 
 #[tokio::main]
 async fn main() {
@@ -15,26 +14,26 @@ async fn main() {
     let process1 = Process::new(
         "process1",
         "* * * * * *",
-        Job::new(
+        vec![Job::new(
             "Print Message",
             "Printer",
             "local",
-            PrintTask::new("SENDING EMAIL").to_ref(),
-        ),
-    )
-    .to_ref();
+            PrintTask::new("SENDING EMAIL").into(),
+            vec![],
+        )],
+    );
 
     let process2 = Process::new(
         "process2",
         "* * * * * *",
-        Job::new(
+        vec![Job::new(
             "Print Message",
             "Printer",
             "local",
-            Arc::new(PrintTask::new("SENDING EMAIL")),
-        ),
-    )
-    .to_ref();
+            PrintTask::new("SENDING EMAIL").into(),
+            vec![],
+        )],
+    );
 
     // let process2 = Process::new(
     //     "process2",
@@ -68,22 +67,22 @@ async fn main() {
     // )
     // .to_ref();
 
-    let tasks = Arc::new(PrintTask::new("Starting Process2"));
+    let tasks: Task = PrintTask::new("Starting Process2").into();
 
     // Starting the task creation
-    let _sheet = Sheet::new(
+    let sheet = Sheet::new(
         "Sheet1".into(),
         vec![Process::new(
             "Process1",
             "1/3 * * * * *",
-            Job::new("Job1", "", "local", tasks),
+            vec![Job::new("Job1", "", "local", tasks, vec![])],
         )],
     );
 
-    // use std::io::Write;
-    // let s = serde_yaml::to_string(&process2).unwrap();
-    // let mut file = File::create("results.yaml").unwrap();
-    // write!(file, "{}", s).unwrap();
+    use std::io::Write;
+    let s = serde_yaml::to_string(&process2).unwrap();
+    let mut file = std::fs::File::create("results.yaml").unwrap();
+    write!(file, "{}", s).unwrap();
 
     // let processes_str = std::fs::read_to_string("task.yaml").unwrap();
     // let processes: Vec<Process> = serde_yaml::from_str(&processes_str).unwrap();

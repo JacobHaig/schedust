@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
-use crate::shared::task::Task;
+use crate::shared::tasks::task::{Execute, Task};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct EmailTask {
@@ -26,9 +26,14 @@ impl EmailTask {
     }
 }
 
-#[typetag::serde]
-impl Task for EmailTask {
+impl Execute for EmailTask {
     fn run(&self) {
         println!("[MOCK] Sending email to {:?}", self.to);
+    }
+}
+
+impl From<EmailTask> for Task {
+    fn from(task: EmailTask) -> Self {
+        Task::Email(task)
     }
 }

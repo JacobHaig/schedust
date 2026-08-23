@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
-use crate::shared::task::Task;
+use crate::shared::tasks::task::{Execute, Task};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PrintTask {
@@ -20,9 +20,14 @@ impl PrintTask {
     }
 }
 
-#[typetag::serde]
-impl Task for PrintTask {
+impl Execute for PrintTask {
     fn run(&self) {
         println!("{}", self.message);
+    }
+}
+
+impl From<PrintTask> for Task {
+    fn from(task: PrintTask) -> Self {
+        Task::Print(task)
     }
 }
